@@ -1,0 +1,102 @@
+<odoo>
+    <!-- Vue liste -->
+    <record id="view_suggestion_tree" model="ir.ui.view">
+        <field name="name">gestion.suggestion.tree</field>
+        <field name="model">gestion.suggestion</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'new'" decoration-muted="state == 'canceled'" decoration-success="state == 'done'">
+                <field name="priority" widget="priority"/>
+                <field name="title"/>
+                <field name="user_id"/>
+                <field name="date_creation"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'" decoration-success="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue formulaire -->
+    <record id="view_suggestion_form" model="ir.ui.view">
+        <field name="name">gestion.suggestion.form</field>
+        <field name="model">gestion.suggestion</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirmer" type="object" class="oe_highlight" invisible="state != 'new'"/>
+                    <button name="action_done" string="Résoudre" type="object" class="oe_highlight" invisible="state != 'in_progress'"/>
+                    <button name="action_reset" string="Rouvrir" type="object" invisible="state not in ('done', 'canceled')"/>
+                    <button name="action_cancel" string="Annuler" type="object" invisible="state in ('done', 'canceled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="title" placeholder="Titre de la suggestion..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="date_creation"/>
+                        </group>
+                        <group>
+                            <field name="date_solved" invisible="not date_solved"/>
+                            <field name="rating" widget="priority" invisible="state != 'done'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Description détaillée..."/>
+                        <field name="response" placeholder="Réponse de l'administrateur..."/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue Recherche -->
+    <record id="view_suggestion_search" model="ir.ui.view">
+        <field name="name">gestion.suggestion.search</field>
+        <field name="model">gestion.suggestion</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title"/>
+                <field name="user_id"/>
+                <field name="description"/>
+                <filter string="Mes Suggestions" name="my_suggestions" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Non Traitées" name="not_done" domain="[('state', '!=', 'done')]"/>
+                <filter string="Haute Priorité" name="high_priority" domain="[('priority', 'in', ('2', '3'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Utilisateur" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Statut" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Priorité" name="group_priority" context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_suggestion" model="ir.actions.act_window">
+        <field name="name">Suggestions</field>
+        <field name="res_model">gestion.suggestion</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_not_done': 1}</field>
+    </record>
+
+    <!-- Menu principal -->
+    <menuitem id="menu_gestion_suggestions"
+              name="Gestion des Suggestions"
+              sequence="10"/>
+
+    <!-- Sous-menu -->
+    <menuitem id="menu_suggestions"
+              name="Suggestions"
+              parent="menu_gestion_suggestions"
+              action="action_suggestion"
+              sequence="1"/>
+</odoo>
